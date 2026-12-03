@@ -1,12 +1,17 @@
 export const DIFFICULTIES = ["easy", "hard", "nightmare"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-// Hard preserves the original game's 45-degree landing rule and existing scores.
+// Hard now uses the former Easy rules; old Hard share receipts still replay under
+// their original 45-degree landing tolerance and standard wind.
 export const DEFAULT_DIFFICULTY: Difficulty = "hard";
 
-export const DIFFICULTY_RULES: Record<Difficulty, { landingTolerance: number; windScale: number }> = {
-  easy: { landingTolerance: 70, windScale: 0.7 },
-  hard: { landingTolerance: 45, windScale: 1 },
+export type DifficultyRules = { landingTolerance: number; windScale: number };
+
+export const LEGACY_HARD_RULES: Readonly<DifficultyRules> = { landingTolerance: 45, windScale: 1 };
+
+export const DIFFICULTY_RULES: Record<Difficulty, DifficultyRules> = {
+  easy: { landingTolerance: 150, windScale: 0.25 },
+  hard: { landingTolerance: 70, windScale: 0.7 },
   nightmare: { landingTolerance: 25, windScale: 1.3 },
 };
 
@@ -17,8 +22,8 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 };
 
 export const DIFFICULTY_DESCRIPTIONS: Record<Difficulty, string> = {
-  easy: "Forgiving landings and calmer wind",
-  hard: "A tighter landing window and standard wind",
+  easy: "Very forgiving landings and minimal wind",
+  hard: "A generous landing window and calmer wind",
   nightmare: "The narrowest landing window and stronger wind",
 };
 

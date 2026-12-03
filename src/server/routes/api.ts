@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { randomUUID } from "node:crypto";
 import { context, reddit, redis } from "@devvit/web/server";
 import { DAILY_SHAREABLE_RUNS } from "../../shared/constants";
-import { DIFFICULTY_LABELS, parseDifficulty } from "../../shared/difficulty";
+import { DIFFICULTY_LABELS, LEGACY_HARD_RULES, parseDifficulty } from "../../shared/difficulty";
 import { generateArena, rankScore, simulate, validate } from "../../shared/sim";
 import { isDailyShareEligible, legacyShareProof, shareProof } from "../../shared/share-policy";
 import { K, STREAK_TTL, TTL, dayKey } from "../keys";
@@ -293,7 +293,9 @@ api.post("/share", async (c) => {
   if (receipt.difficulty === undefined && difficulty !== "hard") {
     return c.json({ error: "That score was played on a different difficulty." }, 400);
   }
-  const result = simulate(generateArena(date), events, difficulty);
+  const result = receipt.difficulty === undefined
+    ? simulate(generateArena(date), events, "hard", LEGACY_HARD_RULES)
+    : simulate(generateArena(date), events, difficulty);
   const expectedProof = receipt.difficulty === undefined
     ? legacyShareProof(result)
     : shareProof(result, difficulty);

@@ -23,8 +23,8 @@ export function drawHint(g: CanvasRenderingContext2D, firstRun = false, difficul
   bubble(g, W / 2, 122, ["Left / A / ← = BACK", "Right / D / → = FRONT"]);
   bubble(g, W / 2, 190, ["Tap for a small nudge. Hold to spin into a flip."]);
   bubble(g, W / 2, 258, ["Spinning too far? Tap the opposite side to brake.", "Land upright to keep moving."]);
-  const modeHint = difficulty === "easy" ? "wider landing · calmer wind"
-    : difficulty === "nightmare" ? "narrowest landing · stronger wind" : "tighter landing · standard wind";
+  const modeHint = difficulty === "easy" ? "very wide landing · minimal wind"
+    : difficulty === "nightmare" ? "narrowest landing · stronger wind" : "wide landing · calmer wind";
   bubble(g, W / 2, 326, [`${DIFFICULTY_LABELS[difficulty]}: ${modeHint}`, "First 3 shares are global across modes."]);
   g.fillStyle = "#fff"; g.font = "700 15px system-ui, sans-serif"; g.textAlign = "center";
   g.fillText("Please do not play while walking or driving.", W / 2, H - 18);

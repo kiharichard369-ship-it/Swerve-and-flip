@@ -151,7 +151,7 @@ function openGuide() {
   showDifficultyPicker(false);
   hinting = "guide";
   hud.textContent = "How to Play";
-  notice.textContent = `${DIFFICULTY_LABELS[init.difficulty]}: ${DIFFICULTY_DESCRIPTIONS[init.difficulty]}. Easy has a wider landing angle than Hard; Nightmare is stricter than Hard. Left/A/← is BACK; right/D/→ is FRONT. Tap for a nudge, hold for a flip, and tap the opposite side to brake. Land upright and travel as far as you can. Runs are unlimited; only your first three submitted runs across all modes each UTC day can be shared. Please do not play while walking or driving.`;
+  notice.textContent = `${DIFFICULTY_LABELS[init.difficulty]}: ${DIFFICULTY_DESCRIPTIONS[init.difficulty]}. Easy accepts most landing angles; Hard uses the former Easy rules, and Nightmare is the strictest. Left/A/← is BACK; right/D/→ is FRONT. Tap for a nudge, hold for a flip, and tap the opposite side to brake. Land upright and travel as far as you can. Runs are unlimited; only your first three submitted runs across all modes each UTC day can be shared. Please do not play while walking or driving.`;
   const guideButtons: ButtonSpec[] = [{ label: "Start a run", action: () => { hinting = false; startRun(); }, kind: "primary" }];
   guideButtons.push({ label: "Back to menu", action: () => { void menu(); }, kind: "secondary" });
   setButtons(guideButtons);

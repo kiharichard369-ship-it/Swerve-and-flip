@@ -1,6 +1,6 @@
 // Deterministic simulation shared by the client and server. Keep gameplay math
 // free of trigonometric functions so both runtimes replay identical event logs.
-import { DEFAULT_DIFFICULTY, DIFFICULTY_RULES, type Difficulty } from "./difficulty";
+import { DEFAULT_DIFFICULTY, DIFFICULTY_RULES, type Difficulty, type DifficultyRules } from "./difficulty";
 
 export const G = 0.5,
   JUMP_V = 7.5,
@@ -78,7 +78,11 @@ export class Sim {
   done = false;
   reason: End | null = null;
 
-  constructor(public arena: Arena, public difficulty: Difficulty = DEFAULT_DIFFICULTY) {}
+  constructor(
+    public arena: Arena,
+    public difficulty: Difficulty = DEFAULT_DIFFICULTY,
+    private readonly rules: DifficultyRules = DIFFICULTY_RULES[difficulty],
+  ) {}
 
   input(code: -1 | 0 | 1) {
     if (this.done) return;
@@ -93,7 +97,7 @@ export class Sim {
   }
 
   clone() {
-    return Object.assign(new Sim(this.arena, this.difficulty), this);
+    return Object.assign(new Sim(this.arena, this.difficulty, this.rules), this);
   }
 
   private end(reason: End) {
@@ -104,7 +108,7 @@ export class Sim {
   step() {
     if (this.done) return;
     const held = this.hold !== 0 && this.t - this.holdStart >= HOLD_T;
-    const rules = DIFFICULTY_RULES[this.difficulty];
+    const rules = this.rules;
     let acc = this.grounded ? 0 : windAt(this.arena, this.t) * rules.windScale;
     if (held) acc += this.hold * HOLD_A;
     this.omega = Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, this.omega + acc));
@@ -150,8 +154,13 @@ export class Sim {
 
 export const toDm = (x: number) => Math.round(x / (PX_PER_M / 10));
 
-export function simulate(arena: Arena, events: Ev[], difficulty: Difficulty = DEFAULT_DIFFICULTY) {
-  const s = new Sim(arena, difficulty);
+export function simulate(
+  arena: Arena,
+  events: Ev[],
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
+  rules: DifficultyRules = DIFFICULTY_RULES[difficulty],
+) {
+  const s = new Sim(arena, difficulty, rules);
   let i = 0;
   while (!s.done) {
     while (i < events.length && events[i][0] <= s.t) s.input(events[i++][1]);

@@ -6,9 +6,9 @@
 
 Travel as far as you can along the day’s hilly course. Everyone plays the same deterministic course for that UTC day. Your score is net distance: forward travel adds distance, while backward travel counts against it. Landing upright lets you continue; falling or staying idle ends the run. Choose a mode from the menu before starting:
 
-- **Easy:** a wider acceptable landing angle and calmer wind.
-- **Hard:** the original landing angle and standard wind; this is the default.
-- **Nightmare:** the narrowest acceptable landing angle and stronger wind.
+- **Easy:** accepts most landing angles (up to 150° from upright) and has very light wind, making successful landings far more likely.
+- **Hard:** uses the former Easy rules: a 70° landing tolerance and calmer wind. This is the default.
+- **Nightmare:** unchanged, with a 25° landing tolerance and the strongest wind.
 
 Each mode has its own daily best score and leaderboard. Runs are **unlimited** across all modes. Only your first **three submitted runs per Reddit account per UTC day**, counted together across modes, are eligible for score sharing. Your best run within the chosen mode is used for that mode’s daily leaderboard, with fewer ticks breaking a distance tie.
 
