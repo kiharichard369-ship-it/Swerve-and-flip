@@ -6,7 +6,7 @@ Please do not play while walking or driving.
 
 ## How to play
 
-Choose **Easy**, **Hard** or **Nightmare** in the menu, then choose **Start run**. Easy accepts most landing angles and has minimal wind, so landing upright is much more forgiving. Hard now uses the former Easy rules: a generous landing window and calmer wind. Nightmare is unchanged, with the narrowest landing window and strongest wind. The first time you play, an on-screen tutorial explains the controls before the run begins. You can reopen the same guide any time with **How to Play** on the menu.
+Choose **Easy**, **Hard** or **Nightmare** in the menu, then choose **Start run**. Easy accepts nearly any landing angle and has almost no wind. Hard is also much more forgiving than before, with a very wide landing window and light wind. Nightmare is unchanged, with the narrowest landing window and strongest wind. The first time you play, an on-screen tutorial explains the controls before the run begins. You can reopen the same guide any time with **How to Play** on the menu.
 
 On a phone or with a mouse, press the right half of the game area for FRONT and the left half for BACK. On a keyboard, use the right/left arrows or D/A. A quick tap gives a small nudge. Hold to build a flip. If you are spinning too far, press the opposite side to brake. Land upright to keep moving and travel as far as you can. Runs are unlimited. Only the first three submitted runs per Reddit account per UTC day are eligible for score sharing, shared across all difficulty modes.
 

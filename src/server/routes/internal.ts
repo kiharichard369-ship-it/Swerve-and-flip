@@ -7,7 +7,7 @@ export const internal = new Hono();
 const stickyText = [
   "Welcome to Swerve and Flip: everyone gets the same hilly course each UTC day. Choose Easy, Hard or Nightmare; scoreboards are separate by difficulty.",
   "Tap or hold the right half to spin forward; use the left half to backflip or brake, and land upright to continue.",
-  "Easy accepts most landing angles and has minimal wind. Hard uses the former Easy rules. Nightmare remains the strictest and windiest mode.",
+  "Easy accepts nearly any landing angle and has almost no wind. Hard is also very forgiving, with a wide landing window and light wind. Nightmare remains the strictest and windiest mode.",
   "Play as many runs as you like. Only your first three submitted runs across all difficulties each UTC day are eligible to share.",
   "Tap Share score to post the fixed score line from your Reddit account as a reply to this sticky comment.",
   "Please do not play while walking or driving.",

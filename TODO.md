@@ -1,7 +1,7 @@
 # TODO — Swerve and Flip
 
 - [x] Deterministic simulation and test scripts
-  - [x] Implement the fixed-step simulation with 60 ticks/sec, 800×450 logical viewport, `G=0.5`, `JUMP_V=7.5`, `SQUAT_T=6`, `TAP=3.5`, `HOLD_T=6`, `HOLD_A=3.0`, `OMEGA_MAX=18`, air drag `0.88`, ground drag `0.8`, `K=0.25`, Easy landing tolerance `150°` and `0.25×` wind, Hard `70°` and `0.7×` wind, Nightmare `25°` and `1.3×` wind, idle end at `600` ticks, run cap `18000` ticks, `20 px/m`, and scores in integer decimeters.
+  - [x] Implement the fixed-step simulation with 60 ticks/sec, 800×450 logical viewport, `G=0.5`, `JUMP_V=7.5`, `SQUAT_T=6`, `TAP=3.5`, `HOLD_T=6`, `HOLD_A=3.0`, `OMEGA_MAX=18`, air drag `0.88`, ground drag `0.8`, `K=0.25`, Easy landing tolerance `170°` and `0.1×` wind, Hard `100°` and `0.4×` wind, Nightmare `25°` and `1.3×` wind, idle end at `600` ticks, run cap `18000` ticks, `20 px/m`, and scores in integer decimeters.
   - [x] Generate each UTC daily course from `swerveandflip:YYYY-MM-DD` using FNV-1a plus mulberry32, with three seeded triangle waves for hills and three for wind; use no sine/cosine in simulation.
   - [x] Record `[tick, code]` press/release events; validate at most 4000 events, nondecreasing integer ticks from 0–18000, and codes -1, 0, or 1. Replay the submitted events on the server; the client never sends a score.
   - [x] Rank by `decimeters * 100000 + (99999 - min(ticks, 99999))`; ties go to fewer ticks.

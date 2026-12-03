@@ -10,8 +10,8 @@ export type DifficultyRules = { landingTolerance: number; windScale: number };
 export const LEGACY_HARD_RULES: Readonly<DifficultyRules> = { landingTolerance: 45, windScale: 1 };
 
 export const DIFFICULTY_RULES: Record<Difficulty, DifficultyRules> = {
-  easy: { landingTolerance: 150, windScale: 0.25 },
-  hard: { landingTolerance: 70, windScale: 0.7 },
+  easy: { landingTolerance: 170, windScale: 0.1 },
+  hard: { landingTolerance: 100, windScale: 0.4 },
   nightmare: { landingTolerance: 25, windScale: 1.3 },
 };
 
@@ -22,8 +22,8 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 };
 
 export const DIFFICULTY_DESCRIPTIONS: Record<Difficulty, string> = {
-  easy: "Very forgiving landings and minimal wind",
-  hard: "A generous landing window and calmer wind",
+  easy: "Almost any-angle landings and nearly no wind",
+  hard: "Very forgiving landings and light wind",
   nightmare: "The narrowest landing window and stronger wind",
 };
 

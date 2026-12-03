@@ -14,9 +14,9 @@ check("different dates differ", JSON.stringify(a) !== JSON.stringify(generateAre
 check("only the first three runs can be shared", DAILY_SHAREABLE_RUNS === 3, `shareable=${DAILY_SHAREABLE_RUNS}`);
 check("landing tolerance gets stricter by mode", DIFFICULTY_RULES.easy.landingTolerance > DIFFICULTY_RULES.hard.landingTolerance
   && DIFFICULTY_RULES.hard.landingTolerance > DIFFICULTY_RULES.nightmare.landingTolerance);
-check("Easy is extremely forgiving and uses minimal wind", DIFFICULTY_RULES.easy.landingTolerance > 90
-  && DIFFICULTY_RULES.easy.landingTolerance === 150 && DIFFICULTY_RULES.easy.windScale === 0.25);
-check("Hard now uses the former Easy rules", DIFFICULTY_RULES.hard.landingTolerance === 70 && DIFFICULTY_RULES.hard.windScale === 0.7);
+check("Easy has a near-full landing window and almost no wind", DIFFICULTY_RULES.easy.landingTolerance === 170
+  && DIFFICULTY_RULES.easy.windScale === 0.1);
+check("Hard is more forgiving than before", DIFFICULTY_RULES.hard.landingTolerance === 100 && DIFFICULTY_RULES.hard.windScale === 0.4);
 check("Nightmare retains its previous strict rules", DIFFICULTY_RULES.nightmare.landingTolerance === 25
   && DIFFICULTY_RULES.nightmare.windScale === 1.3);
 check("wind grows from Easy through Hard to Nightmare", DIFFICULTY_RULES.easy.windScale < DIFFICULTY_RULES.hard.windScale
@@ -28,8 +28,8 @@ function landingAt(difficulty: Difficulty, angle: number, rules?: DifficultyRule
   s.step(); s.step();
   return s;
 }
-check("Easy lands at 120° while Hard rejects the same landing", !landingAt("easy", 120).done && landingAt("hard", 120).reason === "fall");
-check("Hard lands at an angle rejected by Nightmare", !landingAt("hard", 35).done && landingAt("nightmare", 35).reason === "fall");
+check("Easy lands at 160° while Hard rejects the same landing", !landingAt("easy", 160).done && landingAt("hard", 160).reason === "fall");
+check("Hard lands at 80° while Nightmare rejects the same landing", !landingAt("hard", 80).done && landingAt("nightmare", 80).reason === "fall");
 check("legacy Hard physics still replay a pre-rebalance landing", landingAt("hard", 50, LEGACY_HARD_RULES).reason === "fall"
   && !landingAt("hard", 50).done);
 check("cloning preserves the chosen difficulty", new Sim(a, "nightmare").clone().difficulty === "nightmare");
@@ -56,7 +56,7 @@ for (const difficulty of DIFFICULTIES) {
     const s = new Sim(arena, difficulty);
     const ev: [number, -1 | 0 | 1][] = [];
     let held = 0;
-    while (!s.done && s.t < 4000) {
+    while (!s.done && s.t < 18000) {
       if (rnd() < 0.04) {
         const c = rnd() < 0.5 ? -1 : 1;
         s.input(c);
