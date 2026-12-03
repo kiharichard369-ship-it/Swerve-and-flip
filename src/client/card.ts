@@ -1,8 +1,9 @@
 import { drawResting, drawWorld } from "./art";
 import { generateArena, type End } from "../shared/sim";
+import { DIFFICULTY_LABELS, type Difficulty } from "../shared/difficulty";
 
 export type CardData = {
-  date: string; dm: number; best: number; rank: number | null; total: number;
+  date: string; difficulty: Difficulty; dm: number; best: number; rank: number | null; total: number;
   streak: number; runNumber: number; shareAvailable: boolean; flips: number; backs: number; reason: End; ticks: number;
 };
 export type BoardRow = { name: string; dm: number; snoovatar: string | null; streak: number };
@@ -42,7 +43,7 @@ export function drawCard(g: CanvasRenderingContext2D, width: number, height: num
   font(g, 19, 850); g.fillText("SWERVE AND FLIP", 54, 62);
   g.textAlign = "right"; font(g, 16, 600); g.fillStyle = "#d0d8ee"; g.fillText(d.date, width - 54, 62);
   g.textAlign = "left"; font(g, 14, 800); g.fillStyle = "#ffc09f";
-  g.fillText(d.dm < 0 ? "YOU WENT BACKWARD" : "YOUR RUN", 54, 90);
+  g.fillText(`${DIFFICULTY_LABELS[d.difficulty].toUpperCase()} MODE · ${d.dm < 0 ? "YOU WENT BACKWARD" : "YOUR RUN"}`, 54, 90);
 
   drawResting(g, 153, 280, d.reason === "fall" ? 1 : 0);
   g.strokeStyle = "#7bd49b"; g.lineWidth = 4; g.beginPath(); g.moveTo(77, 280); g.lineTo(224, 280); g.stroke();
@@ -70,11 +71,11 @@ export function drawCard(g: CanvasRenderingContext2D, width: number, height: num
   g.textAlign = "left";
 }
 
-export function drawBoard(g: CanvasRenderingContext2D, width: number, height: number, date: string, rows: BoardRow[], me: { rank: number | null; total: number; best: number | null }, onAvatarLoad: () => void = () => {}) {
+export function drawBoard(g: CanvasRenderingContext2D, width: number, height: number, date: string, difficulty: Difficulty, rows: BoardRow[], me: { rank: number | null; total: number; best: number | null }, onAvatarLoad: () => void = () => {}) {
   drawWorld(g, generateArena(date), 0, width, height);
   panel(g, 28, 18, width - 56, height - 36);
   g.textBaseline = "alphabetic"; g.textAlign = "left"; g.fillStyle = "#f7f9ff"; font(g, 20, 850);
-  g.fillText("TODAY’S TOP 10", 54, 57);
+  g.fillText(`TODAY’S TOP 10 · ${DIFFICULTY_LABELS[difficulty].toUpperCase()}`, 54, 57);
   g.textAlign = "right"; g.fillStyle = "#d0d8ee"; font(g, 15, 600); g.fillText(date, width - 54, 57);
   if (!rows.length) {
     g.textAlign = "center"; g.fillStyle = "#fff"; font(g, 18, 650); g.fillText("No runs yet today. Be the first.", width / 2, height / 2);

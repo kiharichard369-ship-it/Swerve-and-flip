@@ -2,15 +2,15 @@
 
 ## Product and implementation
 
-Build a daily, ranked, tap-controlled stick-figure game as a Devvit Web interactive post. The client runs the same deterministic TypeScript simulation that the Hono server replays from timestamped press/release inputs. Reddit identity is required for score submission; Redis stores user IDs, daily best/run counts, streak, leaderboard and post IDs with bounded expiry. Only the first three submitted runs per user per UTC day receive server-issued, one-use sharing receipts bound to a verified result summary. Sharing remains a separate opt-in action that submits a fixed score line as a reply to the daily sticky comment.
+Build a daily, ranked, tap-controlled stick-figure game as a Devvit Web interactive post. The client runs the same deterministic TypeScript simulation that the Hono server replays from timestamped press/release inputs. Easy has a wider landing tolerance and calmer wind than Hard; Nightmare is stricter than Hard and windier. Hard retains the original physics and Redis keys for compatibility. Reddit identity is required for score submission; Redis stores user IDs, mode-specific daily bests and leaderboards, one daily run count shared across modes, streak, and post IDs with bounded expiry. Only the first three submitted runs per user per UTC day, counted globally across modes, receive server-issued, one-use receipts bound to both difficulty and verified result summary. Sharing remains a separate opt-in action that submits a fixed score line as a reply to the daily sticky comment.
 
-The game uses a fixed 800×450 logical canvas, 60 Hz simulation, daily UTC-seeded hills and wind, unlimited attempts, first-three-run share eligibility, a daily ranked leaderboard, a first-run tutorial plus a repeatable How to Play guide, one result card and a leaderboard view. Daily posts receive **Daily Challenge** flair. The leaderboard resolves public Snoovatar URLs transiently and shows streak milestones. The codebase follows the requested shared/client/server separation and uses the official Devvit Vite plugin to emit `dist/client` and the CommonJS server bundle in `dist/server`.
+The game uses a fixed 800×450 logical canvas, 60 Hz simulation, daily UTC-seeded hills and wind, unlimited attempts, a first-three-run global share allowance, separate Easy/Hard/Nightmare ranked leaderboards, a first-run tutorial plus a repeatable How to Play guide, one result card and a leaderboard view. Daily posts receive **Daily Challenge** flair. The leaderboard resolves public Snoovatar URLs transiently and shows streak milestones. The codebase follows the requested shared/client/server separation and uses the official Devvit Vite plugin to emit `dist/client` and the CommonJS server bundle in `dist/server`.
 
 ## Project structure
 
 - `devvit.json`: Devvit post entry, server, minimal permissions, scheduler, deletion trigger and moderator menu.
-- `src/shared/sim.ts`: deterministic simulation, arena generation, replay validation and rank key.
-- `src/server/keys.ts`: UTC date and Redis key/TTL helpers.
+- `src/shared/sim.ts` and `difficulty.ts`: deterministic simulation, Easy/Hard/Nightmare landing and wind rules, arena generation, replay validation and rank key.
+- `src/server/keys.ts`: UTC date, mode-specific leaderboard/best keys, and shared run/receipt key and TTL helpers.
 - `src/server/routes/api.ts`: authenticated initialization, unlimited server-authoritative submission, leaderboard profiles, and one-use receipt-verified explicit sharing.
 - `src/server/routes/internal.ts`: scheduled/moderator post creation and idempotent post-delete cleanup.
 - `src/server/index.ts`: Hono server route mounting and Devvit listener.

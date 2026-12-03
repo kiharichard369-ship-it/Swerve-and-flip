@@ -1,12 +1,14 @@
 import { Hono } from "hono";
 import { context, reddit, redis } from "@devvit/web/server";
+import { DIFFICULTIES } from "../../shared/difficulty";
 import { K, TTL, dayKey } from "../keys";
 
 export const internal = new Hono();
 const stickyText = [
-  "Welcome to Swerve and Flip: everyone gets the same hilly course each UTC day.",
+  "Welcome to Swerve and Flip: everyone gets the same hilly course each UTC day. Choose Easy, Hard or Nightmare; scoreboards are separate by difficulty.",
   "Tap or hold the right half to spin forward; use the left half to backflip or brake, and land upright to continue.",
-  "Play as many runs as you like. Only your first three submitted runs each UTC day are eligible to share.",
+  "Easy has a wider landing window and calmer wind. Hard tightens the landing window. Nightmare is narrowest and windier.",
+  "Play as many runs as you like. Only your first three submitted runs across all difficulties each UTC day are eligible to share.",
   "Tap Share score to post the fixed score line from your Reddit account as a reply to this sticky comment.",
   "Please do not play while walking or driving.",
   "Reporting a problem: use Reddit's report button on any comment and message the subreddit moderators.",
@@ -71,16 +73,22 @@ internal.post("/triggers/post-delete", async (c) => {
   await redis.set(K.deleted(date), "1");
   await redis.expire(K.deleted(date), TTL);
   const participants = await redis.zRange(K.players(date), 0, -1, { by: "rank" });
-  const leaderboard = await redis.zRange(K.board(date), 0, -1, { by: "rank" });
-  const userIds = new Set([...participants, ...leaderboard].map((row) => row.member));
+  const leaderboards = await Promise.all(DIFFICULTIES.map((difficulty) =>
+    redis.zRange(K.board(date, difficulty), 0, -1, { by: "rank" }),
+  ));
+  const userIds = new Set([...participants, ...leaderboards.flat()].map((row) => row.member));
   for (const userId of userIds) {
     await redis.del(
       K.attempts(date, userId),
       K.runs(date, userId),
-      K.best(date, userId),
       K.shareReceipts(date, userId),
+      ...DIFFICULTIES.map((difficulty) => K.best(date, userId, difficulty)),
     );
   }
-  await redis.del(K.players(date), K.board(date), K.post(date), K.sticky(date), K.postDate(postId));
+  await redis.del(
+    K.players(date),
+    ...DIFFICULTIES.map((difficulty) => K.board(date, difficulty)),
+    K.post(date), K.sticky(date), K.postDate(postId),
+  );
   return c.json({ status: "ok" });
 });

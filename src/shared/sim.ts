@@ -1,5 +1,7 @@
 // Deterministic simulation shared by the client and server. Keep gameplay math
 // free of trigonometric functions so both runtimes replay identical event logs.
+import { DEFAULT_DIFFICULTY, DIFFICULTY_RULES, type Difficulty } from "./difficulty";
+
 export const G = 0.5,
   JUMP_V = 7.5,
   SQUAT_T = 6;
@@ -9,7 +11,7 @@ export const TAP = 3.5,
 export const OMEGA_MAX = 18,
   DRAG = 0.88,
   K = 0.25;
-export const TOL = 45;
+export const TOL = DIFFICULTY_RULES.hard.landingTolerance;
 export const IDLE_T = 600,
   TICK_CAP = 18000;
 export const PX_PER_M = 20;
@@ -76,7 +78,7 @@ export class Sim {
   done = false;
   reason: End | null = null;
 
-  constructor(public arena: Arena) {}
+  constructor(public arena: Arena, public difficulty: Difficulty = DEFAULT_DIFFICULTY) {}
 
   input(code: -1 | 0 | 1) {
     if (this.done) return;
@@ -91,7 +93,7 @@ export class Sim {
   }
 
   clone() {
-    return Object.assign(new Sim(this.arena), this);
+    return Object.assign(new Sim(this.arena, this.difficulty), this);
   }
 
   private end(reason: End) {
@@ -102,7 +104,8 @@ export class Sim {
   step() {
     if (this.done) return;
     const held = this.hold !== 0 && this.t - this.holdStart >= HOLD_T;
-    let acc = this.grounded ? 0 : windAt(this.arena, this.t);
+    const rules = DIFFICULTY_RULES[this.difficulty];
+    let acc = this.grounded ? 0 : windAt(this.arena, this.t) * rules.windScale;
     if (held) acc += this.hold * HOLD_A;
     this.omega = Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, this.omega + acc));
     if (!held) this.omega *= this.grounded ? 0.8 : DRAG;
@@ -124,7 +127,7 @@ export class Sim {
       const gy = groundAt(this.arena, this.x);
       if (this.y <= gy && this.vy < 0) {
         this.y = gy;
-        if (Math.abs(wrap(this.theta)) > TOL) {
+        if (Math.abs(wrap(this.theta)) > rules.landingTolerance) {
           this.t++;
           this.end("fall");
           return;
@@ -147,8 +150,8 @@ export class Sim {
 
 export const toDm = (x: number) => Math.round(x / (PX_PER_M / 10));
 
-export function simulate(arena: Arena, events: Ev[]) {
-  const s = new Sim(arena);
+export function simulate(arena: Arena, events: Ev[], difficulty: Difficulty = DEFAULT_DIFFICULTY) {
+  const s = new Sim(arena, difficulty);
   let i = 0;
   while (!s.done) {
     while (i < events.length && events[i][0] <= s.t) s.input(events[i++][1]);

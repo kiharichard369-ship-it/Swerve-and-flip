@@ -13,6 +13,7 @@
     "deploy": "npm run build && devvit upload",
     "type-check": "tsc --noEmit",
     "test:sim": "tsx test/sim.test.ts",
+    "test:difficulty": "tsx test/difficulty.test.ts",
     "test:share": "tsx test/share-policy.test.ts",
     "test:balance": "tsx test/balance.ts"
   },

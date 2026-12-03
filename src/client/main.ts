@@ -1,9 +1,10 @@
 import { Sim, W, H, IDLE_T, TICKS_PER_SEC, generateArena, groundAt, toDm, type Arena, type Ev } from "../shared/sim";
+import { DEFAULT_DIFFICULTY, DIFFICULTY_DESCRIPTIONS, DIFFICULTY_LABELS, type Difficulty } from "../shared/difficulty";
 import { drawWorld, Rig, FIG_X, GROUND_Y, type FigState, type Cam } from "./art";
 import { drawCard, drawBoard, type CardData, type BoardRow } from "./card";
 import { drawHint } from "./hints";
 
-type InitData = { date: string; arena: Arena; runsToday: number; best: number | null; rank: number | null; total: number; streak: number };
+type InitData = { date: string; difficulty: Difficulty; arena: Arena; runsToday: number; best: number | null; rank: number | null; total: number; streak: number };
 type ButtonSpec = { label: string; action: () => void | Promise<void>; kind?: "primary" | "accent" | "secondary" };
 type ApiResult<T> = { ok: boolean; status: number; data: T & { error?: string } };
 
@@ -12,6 +13,9 @@ const g = cv.getContext("2d", { alpha: false })!;
 const hud = document.getElementById("hud")!;
 const btns = document.getElementById("btns")!;
 const notice = document.getElementById("notice")!;
+const difficultyPicker = document.getElementById("difficulty-picker")!;
+const difficultySelect = document.getElementById("difficulty") as HTMLSelectElement;
+const difficultyDescription = document.getElementById("difficulty-description")!;
 const STEP = 1000 / TICKS_PER_SEC;
 const FALLBACK_DATE = new Date().toISOString().slice(0, 10);
 
@@ -32,6 +36,8 @@ let shared = false;
 let resultShareToken: string | null = null;
 let dying = 0;
 let loginError: string | null = null;
+let selectedDifficulty: Difficulty = DEFAULT_DIFFICULTY;
+let menuLoadId = 0;
 const rig = new Rig();
 const cam: Cam = { x: 0, y: 0 };
 const REST: FigState = { x: 0, y: 0, theta: 0, omega: 0, vy: 0, grounded: true, squat: 0, hold: 0 };
@@ -39,6 +45,17 @@ let previousState: FigState = REST;
 let currentState: FigState = REST;
 let acc = 0;
 let lastTs = 0;
+
+function showDifficultyPicker(show: boolean) {
+  difficultyPicker.hidden = !show;
+  difficultySelect.disabled = !show;
+}
+
+difficultySelect.addEventListener("change", () => {
+  selectedDifficulty = difficultySelect.value as Difficulty;
+  difficultyDescription.textContent = DIFFICULTY_DESCRIPTIONS[selectedDifficulty];
+  void menu();
+});
 
 async function api<T>(url: string, options?: RequestInit): Promise<ApiResult<T>> {
   try {
@@ -84,6 +101,7 @@ function interpolate(p: FigState, c: FigState, amount: number): FigState {
 }
 
 function showLoggedOut(message = "Please sign in to Reddit to play Swerve and Flip.") {
+  showDifficultyPicker(false);
   loginError = message;
   hud.textContent = message;
   notice.textContent = "Your run and score cannot be saved until Reddit sign-in is available.";
@@ -91,10 +109,16 @@ function showLoggedOut(message = "Please sign in to Reddit to play Swerve and Fl
 }
 
 async function menu() {
+  const loadId = ++menuLoadId;
   board = null; card = null; resultEvents = null; resultShareToken = null; running = false; hinting = false; sim = null; dying = 0; shared = false; loginError = null;
+  showDifficultyPicker(true);
+  difficultySelect.disabled = true;
+  setButtons([]);
+  hud.textContent = `Loading ${DIFFICULTY_LABELS[selectedDifficulty]} mode…`;
   notice.textContent = "";
   rig.reset();
-  const response = await api<InitData>("/api/init");
+  const response = await api<InitData>(`/api/init?difficulty=${selectedDifficulty}`);
+  if (loadId !== menuLoadId) return;
   if (response.status === 401) { showLoggedOut(); return; }
   if (!response.ok) {
     loginError = response.data.error ?? "The game could not load.";
@@ -104,12 +128,16 @@ async function menu() {
     return;
   }
   init = response.data;
+  difficultySelect.value = init.difficulty;
+  difficultySelect.disabled = false;
+  selectedDifficulty = init.difficulty;
+  difficultyDescription.textContent = DIFFICULTY_DESCRIPTIONS[selectedDifficulty];
   currentState = previousState = { ...REST, y: groundAt(init.arena, 0) };
   cam.x = 0;
   cam.y = groundAt(init.arena, 0) * 0.8;
   const best = init.best === null ? "" : ` · best ${(init.best / 10).toFixed(1)} m`;
   const runLabel = `${init.runsToday} run${init.runsToday === 1 ? "" : "s"} played`;
-  hud.textContent = `Daily ${init.date} · ${runLabel} · unlimited · first 3 shareable · streak ${init.streak}${best}`;
+  hud.textContent = `${DIFFICULTY_LABELS[init.difficulty]} mode · Daily ${init.date} · ${runLabel} · unlimited · first 3 shareable across modes · streak ${init.streak}${best}`;
   const menuButtons: ButtonSpec[] = [
     { label: "Start run", action: startRun, kind: "primary" },
     { label: "How to Play", action: openGuide, kind: "secondary" },
@@ -120,9 +148,10 @@ async function menu() {
 
 function openGuide() {
   if (!init) return;
+  showDifficultyPicker(false);
   hinting = "guide";
   hud.textContent = "How to Play";
-  notice.textContent = "Left/A/← is BACK; right/D/→ is FRONT. Tap for a nudge, hold for a flip, and tap the opposite side to brake. Land upright and travel as far as you can. Runs are unlimited; only your first three submitted runs each UTC day can be shared. Please do not play while walking or driving.";
+  notice.textContent = `${DIFFICULTY_LABELS[init.difficulty]}: ${DIFFICULTY_DESCRIPTIONS[init.difficulty]}. Easy has a wider landing angle than Hard; Nightmare is stricter than Hard. Left/A/← is BACK; right/D/→ is FRONT. Tap for a nudge, hold for a flip, and tap the opposite side to brake. Land upright and travel as far as you can. Runs are unlimited; only your first three submitted runs across all modes each UTC day can be shared. Please do not play while walking or driving.`;
   const guideButtons: ButtonSpec[] = [{ label: "Start a run", action: () => { hinting = false; startRun(); }, kind: "primary" }];
   guideButtons.push({ label: "Back to menu", action: () => { void menu(); }, kind: "secondary" });
   setButtons(guideButtons);
@@ -130,7 +159,8 @@ function openGuide() {
 
 function startRun() {
   if (!init || loginError) return;
-  sim = new Sim(init.arena);
+  showDifficultyPicker(false);
+  sim = new Sim(init.arena, init.difficulty);
   events = [];
   resultEvents = null;
   card = null;
@@ -144,7 +174,7 @@ function startRun() {
   if (!hasSeenHint()) {
     hinting = "firstRun";
     hud.textContent = "How to play";
-    notice.textContent = "Left/A/← = BACK; right/D/→ = FRONT. Tap to nudge, hold to flip, and tap the other side to brake. Land upright to keep moving. Runs are unlimited; only your first three submitted runs each UTC day can be shared. Please do not play while walking or driving.";
+    notice.textContent = `${DIFFICULTY_LABELS[init.difficulty]} mode · ${DIFFICULTY_DESCRIPTIONS[init.difficulty]}. Left/A/← = BACK; right/D/→ = FRONT. Tap to nudge, hold to flip, and tap the other side to brake. Land upright to keep moving. Runs are unlimited; only your first three submitted runs across all modes each UTC day can be shared. Please do not play while walking or driving.`;
     setButtons([{ label: "Got it, start", action: () => { rememberHint(); hinting = false; beginRun(); }, kind: "primary" }]);
     return;
   }
@@ -153,14 +183,14 @@ function startRun() {
 
 function beginRun() {
   if (!init) return;
-  sim = new Sim(init.arena);
+  sim = new Sim(init.arena, init.difficulty);
   events = [];
   previousState = currentState = snapshot(sim);
   acc = 0;
   running = true;
   hinting = false;
-  notice.textContent = "Use the left or right half of the scene. Sharing is optional and available only for your first three submitted runs each UTC day.";
-  hud.textContent = "Tap left or right to keep moving.";
+  notice.textContent = `Use the left or right half of the scene. ${DIFFICULTY_LABELS[init.difficulty]} mode · ${DIFFICULTY_DESCRIPTIONS[init.difficulty]}. Sharing is optional and available only for your first three submitted runs across all modes each UTC day.`;
+  hud.textContent = `${DIFFICULTY_LABELS[init.difficulty]} mode · Tap left or right to keep moving.`;
   setButtons([]);
   cv.focus({ preventScroll: true });
 }
@@ -222,8 +252,9 @@ async function endRun() {
   notice.textContent = "Run submitted. Your figure is tumbling gently while the score is checked.";
   const submission = api<{
     dm: number; ticks: number; reason: "fall" | "idle" | "cap"; flips: number; backs: number; hops: number;
-    best: number; runNumber: number; shareToken: string | null; date: string; streak: number; rank: number | null; total: number;
-  }>("/api/submit", { method: "POST", body: JSON.stringify({ ev: finishedEvents, date: init.date }) });
+    best: number; runNumber: number; shareToken: string | null; date: string; difficulty: Difficulty;
+    streak: number; rank: number | null; total: number;
+  }>("/api/submit", { method: "POST", body: JSON.stringify({ ev: finishedEvents, date: init.date, difficulty: init.difficulty }) });
   await new Promise((resolve) => setTimeout(resolve, 900));
   const response = await submission;
   dying = 0;
@@ -237,14 +268,14 @@ async function endRun() {
   const result = response.data;
   resultEvents = finishedEvents;
   resultShareToken = result.shareToken;
-  card = { date: result.date, dm: result.dm, best: result.best, rank: result.rank, total: result.total,
+  card = { date: result.date, difficulty: result.difficulty, dm: result.dm, best: result.best, rank: result.rank, total: result.total,
     streak: result.streak, runNumber: result.runNumber, shareAvailable: Boolean(result.shareToken), flips: result.flips, backs: result.backs,
     reason: result.reason, ticks: result.ticks };
   cardDirty = true;
   hud.textContent = "";
   notice.textContent = result.shareToken
-    ? "Optional: Share score posts this fixed score line as a reply from your Reddit account. Only the first three runs each UTC day are eligible."
-    : "This run is not eligible for sharing. Only the first three submitted runs each UTC day can be shared.";
+    ? `Optional: Share score posts this fixed ${DIFFICULTY_LABELS[result.difficulty]}-mode score as a reply from your Reddit account. Only the first three runs across all modes each UTC day are eligible.`
+    : "This run is not eligible for sharing. Only the first three submitted runs across all modes each UTC day can be shared.";
   const endButtons: ButtonSpec[] = [
     { label: "Run again", action: async () => { await menu(); startRun(); }, kind: "primary" },
   ];
@@ -258,22 +289,23 @@ async function endRun() {
 }
 
 async function openBoard() {
+  showDifficultyPicker(false);
   previousButtons = currentButtons;
   previousNotice = notice.textContent ?? "";
-  notice.textContent = "Loading today’s leaderboard…";
-  const rowsResponse = await api<BoardRow[]>("/api/leaderboard");
+  notice.textContent = `Loading today’s ${DIFFICULTY_LABELS[selectedDifficulty]} leaderboard…`;
+  const rowsResponse = await api<BoardRow[]>(`/api/leaderboard?difficulty=${selectedDifficulty}`);
   if (rowsResponse.status === 401) { showLoggedOut(); return; }
-  const meResponse = await api<InitData>("/api/init");
+  const meResponse = await api<InitData>(`/api/init?difficulty=${selectedDifficulty}`);
   if (!rowsResponse.ok || !meResponse.ok) {
     notice.textContent = rowsResponse.data.error ?? meResponse.data.error ?? "The leaderboard could not load.";
-    setButtons([{ label: "Back", action: () => { notice.textContent = previousNotice; setButtons(previousButtons); }, kind: "primary" }]);
+    setButtons([{ label: "Back", action: () => { showDifficultyPicker(!card && !sim && !hinting); notice.textContent = previousNotice; setButtons(previousButtons); }, kind: "primary" }]);
     return;
   }
   const me = meResponse.data;
   board = { rows: rowsResponse.data as BoardRow[], me: { rank: me.rank ?? null, total: me.total, best: me.best ?? null } };
   boardDirty = true;
-  notice.textContent = "Today’s top ten. Your current standing is shown below.";
-  setButtons([{ label: "Back", action: () => { board = null; cardDirty = true; boardDirty = false; notice.textContent = previousNotice; setButtons(previousButtons); }, kind: "primary" }]);
+  notice.textContent = `Today’s top ten in ${DIFFICULTY_LABELS[selectedDifficulty]} mode. Your current standing is shown below.`;
+  setButtons([{ label: "Back", action: () => { board = null; cardDirty = true; boardDirty = false; showDifficultyPicker(!card && !sim && !hinting); notice.textContent = previousNotice; setButtons(previousButtons); }, kind: "primary" }]);
 }
 
 async function shareScore() {
@@ -282,7 +314,7 @@ async function shareScore() {
   if (buttonEl) buttonEl.disabled = true;
   const response = await api<{ id: string }>("/api/share", {
     method: "POST",
-    body: JSON.stringify({ ev: resultEvents, date: card.date, shareToken: resultShareToken }),
+    body: JSON.stringify({ ev: resultEvents, date: card.date, shareToken: resultShareToken, difficulty: card.difficulty }),
   });
   if (response.status === 401) { showLoggedOut("Please sign in to Reddit before sharing a score."); return; }
   if (!response.ok) {
@@ -344,7 +376,7 @@ function drawMenuScene(arena: Arena) {
 function render(dt: number) {
   if (board) {
     if (boardDirty) {
-      drawBoard(g, W, H, init?.date ?? FALLBACK_DATE, board.rows, board.me, () => { boardDirty = true; });
+      drawBoard(g, W, H, init?.date ?? FALLBACK_DATE, selectedDifficulty, board.rows, board.me, () => { boardDirty = true; });
       boardDirty = false;
     }
     return;
@@ -382,7 +414,7 @@ function render(dt: number) {
       g.fillText(`Tap! ${Math.ceil(left / TICKS_PER_SEC)}`, W - 28, 54); g.textAlign = "left";
     }
   }
-  if (hinting) drawHint(g, hinting === "firstRun");
+  if (hinting) drawHint(g, hinting === "firstRun", init?.difficulty ?? DEFAULT_DIFFICULTY);
 }
 
 function frame(ts: number) {

@@ -33,6 +33,18 @@
         background: #182448; touch-action: none; outline: none;
       }
       canvas:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent); }
+      #difficulty-picker {
+        width: min(100%, 800px); display: flex; flex-wrap: wrap; justify-content: center;
+        align-items: center; gap: 8px 12px; color: var(--fg); text-align: center;
+      }
+      #difficulty-picker[hidden] { display: none; }
+      #difficulty-picker label { font-weight: 800; }
+      #difficulty {
+        min-height: 46px; max-width: 100%; padding: 8px 12px; border: 2px solid #8190b5;
+        border-radius: 10px; background: #263253; color: var(--fg); font: inherit; font-weight: 700;
+      }
+      #difficulty:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+      #difficulty-description { flex-basis: 100%; color: var(--muted); font-size: 13px; }
       #btns {
         width: min(100%, 800px); display: flex; flex-wrap: wrap; justify-content: center;
         align-items: center; gap: 8px;
@@ -64,6 +76,15 @@
       <div id="hud" aria-live="polite">Loading today’s course…</div>
       <div id="stage">
         <canvas id="c" width="800" height="450" tabindex="0" aria-label="Game scene. Press the left half for BACK and the right half for FRONT. Keyboard: left/right arrows or A/D."></canvas>
+      </div>
+      <div id="difficulty-picker">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" aria-describedby="difficulty-description">
+          <option value="easy">Easy — wider landing window, calmer wind</option>
+          <option value="hard" selected>Hard — tighter landing window, standard wind</option>
+          <option value="nightmare">Nightmare — narrowest landing window, stronger wind</option>
+        </select>
+        <div id="difficulty-description" aria-live="polite">A tighter landing window and standard wind</div>
       </div>
       <div id="btns" aria-label="Game actions"></div>
       <div id="notice" role="status" aria-live="polite"></div>

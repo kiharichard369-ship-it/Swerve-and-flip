@@ -4,9 +4,13 @@
 
 ## Goal
 
-Travel as far as you can along the day’s hilly course. Everyone plays the same deterministic course for that UTC day. Your score is net distance: forward travel adds distance, while backward travel counts against it. Landing upright lets you continue; falling or staying idle ends the run.
+Travel as far as you can along the day’s hilly course. Everyone plays the same deterministic course for that UTC day. Your score is net distance: forward travel adds distance, while backward travel counts against it. Landing upright lets you continue; falling or staying idle ends the run. Choose a mode from the menu before starting:
 
-Runs are **unlimited**. Only your first **three submitted runs per Reddit account per UTC day** are eligible for score sharing. Your best run is used for the daily leaderboard, with fewer ticks breaking a distance tie.
+- **Easy:** a wider acceptable landing angle and calmer wind.
+- **Hard:** the original landing angle and standard wind; this is the default.
+- **Nightmare:** the narrowest acceptable landing angle and stronger wind.
+
+Each mode has its own daily best score and leaderboard. Runs are **unlimited** across all modes. Only your first **three submitted runs per Reddit account per UTC day**, counted together across modes, are eligible for score sharing. Your best run within the chosen mode is used for that mode’s daily leaderboard, with fewer ticks breaking a distance tie.
 
 ## Controls
 
@@ -25,4 +29,4 @@ Choose **Start run** from the menu. On your first run, the tutorial appears befo
 
 ## After a run
 
-The result card shows distance, flips, your run number, daily best and rank, streak, streak milestone and whether that run is share-eligible. Choose **Run again** as often as you like. **Leaderboard** shows today’s standings, Reddit Snoovatars when available, and current streak counts. **Share score** appears only for one of the first three submitted runs and, when tapped, posts a fixed score line from your Reddit account as a reply to the game thread’s sticky comment. **Save image** exports a shareable result card.
+The result card shows the difficulty, distance, flips, your globally counted daily run number, mode-specific best and rank, streak, streak milestone and whether that run is share-eligible. Choose **Run again** as often as you like. **Leaderboard** shows standings for the selected mode, Reddit Snoovatars when available, and current streak counts. **Share score** appears only for one of the first three submitted runs across all modes and, when tapped, posts a fixed score line from your Reddit account as a reply to the game thread’s sticky comment. **Save image** exports a shareable result card.
