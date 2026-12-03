@@ -1,0 +1,32 @@
+{
+  "name": "swerveandflip",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.9",
+  "engines": {
+    "node": ">=20 <23"
+  },
+  "scripts": {
+    "dev": "devvit playtest",
+    "build": "vite build",
+    "deploy": "npm run build && devvit upload",
+    "type-check": "tsc --noEmit",
+    "test:sim": "tsx test/sim.test.ts",
+    "test:share": "tsx test/share-policy.test.ts",
+    "test:balance": "tsx test/balance.ts"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.6",
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.22"
+  },
+  "devDependencies": {
+    "@devvit/start": "0.15.6",
+    "@types/node": "22.19.3",
+    "devvit": "0.15.6",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  }
+}
